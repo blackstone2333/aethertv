@@ -92,6 +92,11 @@ object Diagnostics {
             " usage=${HomeGuardService.usageStatsAllowed(context)}")
         appendLine("ADB         adb_enabled=${global(context, Settings.Global.ADB_ENABLED)} keep_adb=${GuardSetup.keepAdb(context)} guard_off_in_standby=${GuardSetup.offInStandby(context)}")
         appendLine("Screensaver enabled=${secure(context, "screensaver_enabled")} components=${secure(context, "screensaver_components")} Aerial's=${Wallpapers.screensaver}")
+        val bootApp = system(context, "boot_app_componentname")
+        val bootKept = global(context, "aerial_boot_app_componentname")
+        if (bootApp != null || bootKept != null) {
+            appendLine("Boot app    boot_app_mode=${system(context, "boot_app_mode")} boot_app_componentname=$bootApp; install.sh kept ${bootKept ?: "-"}")
+        }
         appendLine("Sounds      sound_effects_enabled=${system(context, Settings.System.SOUND_EFFECTS_ENABLED)}")
         appendLine("Settings    focus=${AerialSettings.focusStyle.key} one_row=${AerialSettings.oneRowHome} peek=${AerialSettings.peekNextRow} names=${AerialSettings.showAllNames} saver_caption=${AerialSettings.screensaverCaption} boot_source=${AerialSettings.bootSource != null} boot_app=${AerialSettings.bootApp}")
         appendLine("```")

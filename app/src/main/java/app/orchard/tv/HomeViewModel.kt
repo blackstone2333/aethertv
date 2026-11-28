@@ -105,6 +105,9 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     /** Home is the resumed activity: the aerial wallpaper only moves while it is. */
     var resumed by mutableStateOf(false)
 
+    /** Some TVs keep Home resumed while the panel is in standby, so the film must stop advancing. */
+    var screenOff by mutableStateOf(false)
+
     /** Aerial's screensaver is up (see MainActivity's idle timer). */
     var screensaverVisible by mutableStateOf(false)
     val screensaverSkips = ScreensaverSkips()

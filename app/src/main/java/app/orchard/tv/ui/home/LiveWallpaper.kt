@@ -237,6 +237,7 @@ fun LiveWallpaper(
             if (!showing) cover.snapTo(0f)
             val p = player ?: open().also { player = it }
             DiagLog.i("wallpaper film starts (state ${p.playbackState}, ${p.currentMediaItem?.mediaId} at ${p.currentPosition} ms)")
+            afterSleep(p, "wallpaper film")
             // Its decoder was let go for the screensaver (LiveFilm.letDecoderGo).
             if (p.playbackState == Player.STATE_IDLE) p.prepare()
             p.playWhenReady = true
@@ -515,6 +516,15 @@ private class FrameReader(private val context: android.content.Context) {
         retriever = null
         openFor = null
     }
+}
+
+/** Reset a looping film after standby time has advanced past its duration. */
+internal fun afterSleep(player: ExoPlayer, what: String) {
+    val duration = player.duration
+    val position = player.currentPosition
+    if (duration <= 0 || position <= duration + 1_000L) return
+    DiagLog.i("$what was at $position ms of $duration ms; back to ${position % duration} ms")
+    player.seekTo(player.currentMediaItemIndex, position % duration)
 }
 
 private const val DECODE_TIMEOUT_MS = 10_000L

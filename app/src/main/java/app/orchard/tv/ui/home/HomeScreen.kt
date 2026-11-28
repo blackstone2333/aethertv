@@ -492,7 +492,7 @@ fun HomeScreen(
             // The aerial wallpaper's film, under everything; it moves only on a still top row.
             if (Wallpapers.selectedId == Wallpapers.LIVE) key(AerialSettings.aerialCategory) {
                 LiveWallpaper(
-                    moving = vm.resumed && overlay == Overlay.None && !vm.screensaverVisible && !pastShelf &&
+                    moving = vm.resumed && !vm.screenOff && overlay == Overlay.None && !vm.screensaverVisible && !pastShelf &&
                         focusedRow == 0 && moving == null,
                     keep = vm.resumed && (!vm.screensaverVisible || filmSaver),
                     lastInputAt = vm.lastInputAt,
