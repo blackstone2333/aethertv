@@ -18,6 +18,8 @@ import androidx.core.content.FileProvider
 import androidx.core.content.edit
 import app.orchard.tv.BuildConfig
 import app.orchard.tv.guard.GuardSetup
+import app.orchard.tv.system.HomeStatus
+import app.orchard.tv.system.SystemProbe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -347,12 +349,18 @@ object Updates {
     private fun versionCode(info: PackageInfo): Long =
         if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
 
+    private fun installerFlags(context: Context): Int = installerFlags(SystemProbe.homeStatus(context))
+
+    internal fun installerFlags(homeStatus: HomeStatus): Int =
+        Intent.FLAG_ACTIVITY_NEW_TASK or
+            if (homeStatus == HomeStatus.Default) Intent.FLAG_ACTIVITY_TASK_ON_HOME else 0
+
     private fun openInstaller(context: Context, app: Context, file: File): Boolean {
         val uri = if (Build.VERSION.SDK_INT >= 24) FileProvider.getUriForFile(app, "${app.packageName}.files", file)
         else Uri.fromFile(file)
         val intent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, "application/vnd.android.package-archive")
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or installerFlags(app))
         return try {
             GuardSetup.noteInstallerOpened(app)
             context.startActivity(intent)

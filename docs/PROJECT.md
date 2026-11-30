@@ -57,6 +57,7 @@ Roadmap 的新功能必须沿现有依赖方向接入：入口/状态 → 功能
 
 ## 当前工作前沿
 
+- `AERIAL-20261130-upstream-review`：逐项审查 `fd7ff5ed..979e574a` 的 v2.22 范围；选择性吸收 adopted storage 应用挂载后的桌面刷新、默认 Home 下更新安装器返回 Home，以及 Home Guard 缺失授权的只读诊断提示。Kids 模式与本地结构不匹配的双击 Home 修复按边界略过，版本仍 0.3.1/106，Android5/6 与 F3 行为未验证。见[工作包](work/AERIAL-20261130-upstream-review.md)。
 - `AERIAL-20261128-upstream-review`：逐项审查 `f30f942a..fd7ff5ed` 的 11 个提交（v2.21）；选择性吸收屏幕关闭时暂停航拍并在待机跨过片长后回到循环位置、Coocaa AI 桌面 HOME 识别和 TCL 开机进入诊断字段，版本仍 0.3.1/106，设备行为未验证。Guard 使用统计线程、Vidda 解锁前焦点、Cultraview 信源、BootOpen 解锁门槛及版本/发布元数据按边界暂缓或略过。见[工作包](work/AERIAL-20261128-upstream-review.md)。
 - `AERIAL-20261126-upstream-review`：逐项审查 `cf97c6f3..f30f942a` 的 7 个提交（v2.20）；选择性吸收个性化/隐藏应用返回焦点和 Xiaomi 双背光键读取写入，版本仍 0.3.1/106，设备行为未验证。个性化逐选项说明回调、厂商文档、版本与发布元数据按边界暂缓或略过。见[工作包](work/AERIAL-20261126-upstream-review.md)。
 - `AERIAL-20261125-upstream-review`：逐项审查 `7af23a46..cf97c6f3` 的 10 个提交（v2.19）；选择性吸收输入设置、个性化行边界、TCL Quick Panel、Home 键诊断和 PIN 焦点组，视频/Amlogic 取帧链暂缓，版本仍 0.3.1/106。见[工作包](work/AERIAL-20261125-upstream-review.md)。

@@ -90,6 +90,17 @@ object Diagnostics {
             " install=${Build.VERSION.SDK_INT < 26 || pm.canRequestPackageInstalls()}" +
             " location=${granted(context, Manifest.permission.ACCESS_FINE_LOCATION)}" +
             " usage=${HomeGuardService.usageStatsAllowed(context)}")
+        if (accessibility?.contains("${context.packageName}/") == true) {
+            val missing = listOfNotNull(
+                "usage stats".takeUnless { HomeGuardService.usageStatsAllowed(context) },
+                "notification listener".takeUnless {
+                    NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
+                },
+            )
+            if (missing.isNotEmpty()) {
+                appendLine("  Home Guard lacks: ${missing.joinToString()}; the install command's repair (or a new install) grants them again")
+            }
+        }
         appendLine("ADB         adb_enabled=${global(context, Settings.Global.ADB_ENABLED)} keep_adb=${GuardSetup.keepAdb(context)} guard_off_in_standby=${GuardSetup.offInStandby(context)}")
         appendLine("Screensaver enabled=${secure(context, "screensaver_enabled")} components=${secure(context, "screensaver_components")} Aerial's=${Wallpapers.screensaver}")
         val bootApp = system(context, "boot_app_componentname")

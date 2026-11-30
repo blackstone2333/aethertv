@@ -87,6 +87,14 @@ class MainActivity : ComponentActivity() {
         override fun onReceive(context: Context, intent: Intent) = vm.reload()
     }
 
+    private val externalAppsReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val packages = intent.getStringArrayExtra(Intent.EXTRA_CHANGED_PACKAGE_LIST)
+            DiagLog.i("${intent.action?.substringAfterLast('.')}: ${packages?.size ?: 0} apps")
+            vm.reload()
+        }
+    }
+
     private val volumeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = vm.refreshVolume()
     }
@@ -646,6 +654,16 @@ class MainActivity : ComponentActivity() {
             },
             ContextCompat.RECEIVER_EXPORTED,
         )
+        // Adopted storage can finish mounting after the boot-time package scan. Android sends only
+        // the external-apps broadcast in that case, so refresh the catalog while Home is alive.
+        ContextCompat.registerReceiver(
+            this,
+            externalAppsReceiver,
+            IntentFilter(Intent.ACTION_EXTERNAL_APPLICATIONS_AVAILABLE).apply {
+                addAction(Intent.ACTION_EXTERNAL_APPLICATIONS_UNAVAILABLE)
+            },
+            ContextCompat.RECEIVER_EXPORTED,
+        )
         ContextCompat.registerReceiver(
             this, volumeReceiver,
             // Some TV audio services change mute without changing the stream level, so the
@@ -728,6 +746,7 @@ class MainActivity : ComponentActivity() {
             DiagLog.i("Home hidden: released wallpaper and UI caches")
         }
         unregisterReceiver(packageReceiver)
+        unregisterReceiver(externalAppsReceiver)
         unregisterReceiver(volumeReceiver)
         unregisterReceiver(dayReceiver)
         runCatching { getSystemService<ConnectivityManager>()?.unregisterNetworkCallback(networkCallback) }
