@@ -505,9 +505,10 @@ private fun PhotoSaver(
     // Each photo fades in over the last, which stays whole beneath it (no dip to black mid-way).
     Dissolve(targetState = image, durationMs = 2000, easing = LinearEasing, label = "photo") { current ->
         if (current != null) {
-            // Ken Burns: a slow push in, alternating direction slide to slide.
+            // Ken Burns is continuous full-screen scaling. Lite skips it to keep idle rendering
+            // cool on projectors and older TV GPUs.
             val push = remember { Animatable(0f) }
-            LaunchedEffect(Unit) { if (!reduced) push.animateTo(1f, tween(20_000, easing = LinearEasing)) }
+            LaunchedEffect(Unit) { if (!reduced && !AerialSettings.liteMode) push.animateTo(1f, tween(20_000, easing = LinearEasing)) }
             val dir = if (current.first.mod(2) == 0) 1f else -1f
             Canvas(
                 Modifier.fillMaxSize().graphicsLayer {

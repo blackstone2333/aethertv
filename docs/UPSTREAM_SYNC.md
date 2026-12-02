@@ -591,6 +591,28 @@
 - Java17 规则、受影响双 flavor 单测、双 Release 构建与 APK 包名/签名/HOME/只读迁移/无播放器
   契约检查通过。adopted-storage、安装器返回、F3 HOME/遥控器和 Android5/6 实际行为仍为“未验证”。
 
+## 2026-12-02 桌面独立维护：v2.23 Lite 屏保、TCL 输入名与 Xiaomi 电视商城
+
+- 桌面独立 worktree/分支所有权正确，开始本工作包时 HEAD 为 `69635c78`，工作树只有本工作包的未提交适配，没有其他桌面构建占用。已存在的上游引用从 `979e574a` 前进至 `9117ec28`，取得 `v2.23`；本轮再次刷新时本机代理不可用，未覆盖已有 fetched ref。未检查或修改播放器 worktree，不操作共享设备。
+- 工作包：[AERIAL-20261202-upstream-review](work/AERIAL-20261202-upstream-review.md)。选择性吸收 `0c03d81c` 的 Lite 照片屏保 Ken Burns 减负、`0a23da26` 的 TCL `targetSource` 输入名，以及 `2672c71e` 的 Xiaomi 电视商城入口。保留本地 `AerialSettings.liteMode`、TCL 现有 ordinal/referer、应用可启动性检查和根 `:app` 边界，版本仍 0.3.1/106。
+- `2fca37e0`、`b251ef2f` 的 Guard/开机应用状态链与本地结构不匹配，`77e9c61a` 的 XGIMI GMUI 光机 HAL 和 `6fdfb4ed` 的 Xiaomi 手柄过滤缺少本地能力检测与 Android 5/6 回归，均暂缓。Lite 独立工程、设备说明、交接、版本与发布元数据不进入桌面根工程。
+- Java17 规则、受影响双 flavor 单测、`git diff --check`、双 Release 构建和 APK 契约检查通过。TCL 名称 helper 先前因直接加载 `SystemProbe` 触发 Android `Uri.parse` 未 mock 而失败，已提取为无 Android 静态初始化的纯函数并补充 HDMI 标签边界测试。Lite 屏保、TCL BeyondTV4、Xiaomi 电视商城及 Android 5/6/F3 行为仍为“未验证”。
+
+| 上游提交 | 本轮处理 |
+| --- | --- |
+| `2fca37e0` | 暂缓：Guard 从自有待机退出后拉回 Home 依赖上游 `BootOpen`/待机时序状态，本地没有等价状态链。 |
+| `b251ef2f` | 暂缓：开机应用覆盖原桌面后的单次重开依赖本地不存在的 `BootOpen` 状态与按键抑制链。 |
+| `77e9c61a` | 暂缓：XGIMI GMUI 光机 HAL 需要固件能力检测和读写失败保护，本地没有该后端。 |
+| `0a23da26` | 选入并适配：TCL 路由同时传 `targetSourceId` 与 `targetSource`，按 HDMI/DTV/AV 标签生成名称，保留既有 ordinal、referer 和路由优先级。 |
+| `6fdfb4ed` | 暂缓：Xiaomi 手柄场景需要上游 gamepad/mouse 输入状态链，不能孤立改变 HomeGuard 过滤。 |
+| `0c03d81c` | 选入并适配：复用本地 `AerialSettings.liteMode`，Lite 跳过静态照片屏保的持续 Ken Burns 缩放，保留淡入、照片轮换和 Full 行为。 |
+| `2672c71e` | 选入并适配：在根 `:app` 的 `UNLISTED_ENTRIES` 增加 `com.xiaomi.mitv.shop/.ShopHomeActivity`，继续检查导出、启用状态，避免不可启动入口出现在桌面。 |
+| `42f65dcf`、`7e573f55` | 略过：合并提交本身不带独立桌面行为，行为已按对应产品提交评估。 |
+| `900e3960`、`99720a19`、`5e1ce14b`、`9117ec28` | 略过：Lite 交接、设备/架构文档、版本、发布和站点元数据不覆盖本地 Owner、更新渠道或验证事实。 |
+| `408524c6` | 略过：上游版本号与本地 0.3.1/106 规则不兼容，不因维护或构建次数升版。 |
+
+本轮三个选入项已登记，未改变默认 HOME、原厂桌面、无障碍、系统应用、用户数据、签名或播放器工作区，也未发布正式 Release。原始补丁和审查日志如需保留，放在忽略的 `local/upstream-review-20261202/`。
+
 ## 下一次检查
 
 先检查桌面工作区/文件所有权与构建占用。v2.22 的 Kids 时钟回拨和 HomeGuard 双击修复仍分别等待本地等价实现与 Android5/6 回归路径；应用发现、设置能力、信源和更新页候选继续逐项审查。独立开机/唤醒 `frontByUsage` 仍需单列安全审查，不能顺带引入整套前台/开机链。信源新路径不以芯片相同推断 F3 已通过，所有未连接 F3 的行为继续标记“未验证”。

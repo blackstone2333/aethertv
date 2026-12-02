@@ -41,6 +41,14 @@ data class VolumeStatus(val level: Int = 0, val max: Int = 100, val muted: Boole
 
 enum class SourceKind { Hdmi, DisplayPort, Tuner, Av, Usb, Other }
 
+/** Maps the framework label to the name expected by TCL's source middleware. */
+internal fun tclSourceName(kind: SourceKind, label: String): String? = when (kind) {
+    SourceKind.Hdmi -> Regex("^HDMI\\s*(\\d)", RegexOption.IGNORE_CASE).find(label.trim())?.groupValues?.get(1)?.let { "HDMI$it" }
+    SourceKind.Tuner -> "DTV"
+    SourceKind.Av -> "AV1"
+    else -> null
+}
+
 data class TvSource(
     val id: String,
     val label: String,
@@ -555,8 +563,9 @@ object SystemProbe {
         ComponentName(TCL_PLAYER, "$TCL_PLAYER.TVActivity")
             .takeIf { runCatching { context.packageManager.getActivityInfo(it, 0) }.isSuccess }
 
-    private fun tclIntent(player: ComponentName, ordinal: Int): Intent = Intent().setComponent(player)
+    private fun tclIntent(player: ComponentName, ordinal: Int, name: String? = null): Intent = Intent().setComponent(player)
         .putExtra("targetSourceId", ordinal)
+        .apply { if (name != null) putExtra("targetSource", name) }
         .putExtra("referer", "com.tcl.settings.module_source")
 
     /**
@@ -566,13 +575,14 @@ object SystemProbe {
      * name; not verified on that TV.
      */
     private fun tclRoute(player: ComponentName, kind: SourceKind, label: String): Intent? {
+        val name = tclSourceName(kind, label)
         val ordinal = when (kind) {
             SourceKind.Hdmi -> Regex("(\\d)").find(label)?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it in 1..4 }?.let { 7 + it }
             SourceKind.Tuner -> 2
             SourceKind.Av -> 3
             else -> null
         } ?: return null
-        return tclIntent(player, ordinal)
+        return tclIntent(player, ordinal, name)
     }
 
     /**
@@ -589,7 +599,7 @@ object SystemProbe {
             kind = kind,
             connected = false,
             deviceName = null,
-            intent = tclIntent(player, ordinal).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            intent = tclIntent(player, ordinal, tclSourceName(kind, label)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
         return listOf(
             source("HDMI1", 8, SourceKind.Hdmi, "HDMI 1"),
