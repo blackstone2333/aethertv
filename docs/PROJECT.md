@@ -57,6 +57,7 @@ Roadmap 的新功能必须沿现有依赖方向接入：入口/状态 → 功能
 
 ## 当前工作前沿
 
+- `AERIAL-20261204-upstream-review`：逐项审查 `9117ec28..844535af` 的 v2.24 范围；选择性吸收自治区全称天气匹配、控制中心音量读取时序和桌面网络读取时序。Kids、keep_adb、JMGO 无障碍广播、VIMGO 设备 profile 及 Lite/设备/发布元数据按边界略过，版本仍 0.3.1/106，F3 与 Android 5/6 行为未验证。见[工作包](work/AERIAL-20261204-upstream-review.md)。
 - `AERIAL-20261202-upstream-review`：逐项审查 `979e574a..9117ec28` 的 v2.23 范围；选择性吸收 Lite 照片屏保减负、TCL `targetSource` 输入名和 Xiaomi 电视商城入口。Guard/开机应用、XGIMI GMUI HAL、Xiaomi 手柄过滤以及 Lite 独立工程、设备/发布元数据按边界略过，版本仍 0.3.1/106，F3 与 Android 5/6 行为未验证。见[工作包](work/AERIAL-20261202-upstream-review.md)。
 - `AERIAL-20261130-upstream-review`：逐项审查 `fd7ff5ed..979e574a` 的 v2.22 范围；选择性吸收 adopted storage 应用挂载后的桌面刷新、默认 Home 下更新安装器返回 Home，以及 Home Guard 缺失授权的只读诊断提示。Kids 模式与本地结构不匹配的双击 Home 修复按边界略过，版本仍 0.3.1/106，Android5/6 与 F3 行为未验证。见[工作包](work/AERIAL-20261130-upstream-review.md)。
 - `AERIAL-20261128-upstream-review`：逐项审查 `f30f942a..fd7ff5ed` 的 11 个提交（v2.21）；选择性吸收屏幕关闭时暂停航拍并在待机跨过片长后回到循环位置、Coocaa AI 桌面 HOME 识别和 TCL 开机进入诊断字段，版本仍 0.3.1/106，设备行为未验证。Guard 使用统计线程、Vidda 解锁前焦点、Cultraview 信源、BootOpen 解锁门槛及版本/发布元数据按边界暂缓或略过。见[工作包](work/AERIAL-20261128-upstream-review.md)。

@@ -342,15 +342,18 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
             val ctx = context
             // Brightness off the main thread too: on MiTV without picture_backlight its first read
             // probes the panel over binder (MitvPanel.usable).
-            val (n, v, s) = withContext(Dispatchers.Default) {
-                Triple(SystemProbe.network(ctx), SystemProbe.volume(ctx), SystemProbe.sources(ctx))
-            }
+            val s = withContext(Dispatchers.Default) { SystemProbe.sources(ctx) }
+            val home = withContext(Dispatchers.Default) { SystemProbe.homeStatus(ctx) }
             val level = withContext(Dispatchers.Default) { Brightness.level(ctx) }
-            network = n; volume = v
+            // Read these after the slower input and brightness probes. A network or mute callback
+            // can otherwise publish newer state while those probes run, then the older snapshot
+            // arrives last and overwrites the live panel.
+            network = SystemProbe.network(ctx)
+            volume = SystemProbe.volume(ctx)
             // TvSource holds an Intent, which has no value equality; compare what a tile shows.
             fun shown(list: List<TvSource>) = list.map { Triple(it.id, it.label, it.deviceName) }
             if (shown(s) != shown(sources)) { sources = s; arrange() } else sources = s
-            homeStatus = SystemProbe.homeStatus(ctx)
+            homeStatus = home
             brightness = level
         }
     }
@@ -379,6 +382,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun refreshPanel() {
+        volume = SystemProbe.volume(context)
         viewModelScope.launch {
             val ctx = context
             val (home, level) = withContext(Dispatchers.Default) { SystemProbe.homeStatus(ctx) to Brightness.level(ctx) }
