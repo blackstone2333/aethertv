@@ -280,12 +280,10 @@ internal val SaverClockTop = 40.dp
 internal val SaverClockSide = 56.dp
 
 /**
- * Before Android 7.0 network_security_config is ignored, so Apple Root CA is never trusted and
- * HTTPS to Apple's video host always fails, but only after the player has retried for about half a
- * minute (34 s on TCL 75S365C). Those versions start on HTTP. From 7.0 on this is set for the rest of
- * the process once a film fails over HTTPS.
+ * Android 5 and 6 use AerialStream's host-scoped TLS connection with the bundled Apple root. On
+ * Android 7+ the normal client can retry over HTTP if the firmware rejects the HTTPS chain.
  */
-private var aerialsOverHttp by mutableStateOf(Build.VERSION.SDK_INT < Build.VERSION_CODES.N)
+private var aerialsOverHttp by mutableStateOf(false)
 
 /**
  * The quality a decoder gave up on, for the rest of the process: the screensaver then starts one
@@ -380,10 +378,9 @@ private fun AerialSaver(
                     attempt++
                     return
                 }
-                // Apple's video host chains to Apple Root CA, which Android does not ship. From 7.0 on
-                // network_security_config trusts it for this host; 5.0 and 6.0 ignore that file and
-                // start on HTTP. The same files are served over plain HTTP; try that before giving up.
-                if (!aerialsOverHttp) {
+                // Android 5/6 already use the scoped TLS data source. Only Android 7+ needs the
+                // cleartext fallback when the platform rejects Apple's chain.
+                if (!aerialsOverHttp && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                     aerialsOverHttp = true
                     load(player.currentMediaItemIndex)
                 } else {

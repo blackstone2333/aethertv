@@ -228,7 +228,8 @@ class MainActivity : ComponentActivity() {
                     onAppInfo = { open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", it, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
                     onUninstall = { open(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", it, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
                     // Posted so the key-up of the Back press that started it does not end it at once.
-                    onStartScreensaver = { idleHandler.postDelayed({ startScreensaver(asked = true) }, 150) },
+                    // Keep one pending start and cancel it when another input arrives.
+                    onStartScreensaver = { idleHandler.removeCallbacks(startAsked); idleHandler.postDelayed(startAsked, 150) },
                 )
             }
         }
@@ -438,6 +439,8 @@ class MainActivity : ComponentActivity() {
 
     private val idleHandler = Handler(Looper.getMainLooper())
     private val showScreensaver = Runnable { startScreensaver(asked = false) }
+    /** Back on the top row, 150 ms after its lift. */
+    private val startAsked = Runnable { if (vm.resumed) startScreensaver(asked = true) }
 
     /**
      * [asked]: Back, or "Start now", rather than the idle timer.
@@ -574,6 +577,8 @@ class MainActivity : ComponentActivity() {
         }
         if (keysLogged++ < 200) DiagLog.i("key ${KeyEvent.keyCodeToString(event.keyCode)} ${if (event.action == KeyEvent.ACTION_DOWN) "down" else "up"} #${event.repeatCount} at ${event.eventTime}, view focused ${currentFocus != null}")
         restartIdleTimer()
+        // A new key cancels a queued screensaver start, avoiding a delayed second start after wake.
+        if (event.action == KeyEvent.ACTION_DOWN) idleHandler.removeCallbacks(startAsked)
         // The key that wakes the screensaver only wakes it, silently.
         if (!vm.screensaverVisible && event.keyCode != swallowKeyUp) Sounds.onKey(event)
         // Left / right step through the films or photos and keep the screensaver up.
@@ -602,6 +607,7 @@ class MainActivity : ComponentActivity() {
         restartIdleTimer()
         // As with keys: the touch that ends the screensaver only ends it, through to the lift.
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            idleHandler.removeCallbacks(startAsked)
             swallowTouch = vm.screensaverVisible
             if (swallowTouch) hideScreensaver()
         }
@@ -760,6 +766,9 @@ class MainActivity : ComponentActivity() {
             return
         }
         openedAppSinceHome = true
+        // Source and firmware shortcut tiles can intentionally open an activity that also declares
+        // Home. Keep the guard from treating that deliberate launch as a return to the launcher.
+        if (app.source != null || app.shortcut != null) HomeGuardService.allowStockLauncher()
         // The stock launcher (Xiaomi's PatchWall, with the maker's own iQIYI / Mango content) opens
         // through the system Home action where it can; see HomeGuardService.openStockLauncher.
         if (HomeGuardService.isStockHome(app.packageName) &&

@@ -1,6 +1,7 @@
 package app.orchard.tv.wallpaper
 
 import android.content.Context
+import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import app.orchard.tv.settings.AerialSettings
@@ -10,6 +11,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.database.StandaloneDatabaseProvider
+import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.cache.CacheDataSource
@@ -65,9 +67,9 @@ object AerialStream {
         ).also { cache = it }
     }
 
-    private fun http() = DefaultHttpDataSource.Factory()
-        .setConnectTimeoutMs(5_000)
-        .setReadTimeoutMs(8_000)
+    private fun http(context: Context): DataSource.Factory =
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) LegacyAerialDataSource.factory(context)
+        else DefaultHttpDataSource.Factory().setConnectTimeoutMs(5_000).setReadTimeoutMs(8_000)
 
     fun url(film: Aerial, quality: AerialQuality, overHttp: Boolean): String =
         film.url(quality).let { if (overHttp) it.replaceFirst("https://", "http://") else it }
@@ -94,7 +96,7 @@ object AerialStream {
     fun player(context: Context, quality: AerialQuality): ExoPlayer {
         val source = CacheDataSource.Factory()
             .setCache(cache(context))
-            .setUpstreamDataSourceFactory(http())
+            .setUpstreamDataSourceFactory(http(context))
             .setCacheWriteDataSinkFactory(null)
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
         // Lite trades read-ahead for RAM without changing the selected film quality. Keep the
@@ -141,10 +143,10 @@ object AerialStream {
             val started = SystemClock.elapsedRealtime()
             runCatching {
                 val uri = android.net.Uri.parse(url(film, quality, overHttp))
-                val length = contentLength(uri)
+                val length = contentLength(context, uri)
                 ContentMetadataMutations().also { ContentMetadataMutations.setContentLength(it, length) }
                     .let { cache.applyContentMetadataMutations(key, it) }
-                val writer = CacheDataSource.Factory().setCache(cache).setUpstreamDataSourceFactory(http())
+                val writer = CacheDataSource.Factory().setCache(cache).setUpstreamDataSourceFactory(http(context))
                 for ((position, size) in listOf(0L to HEAD_BYTES, length - TAIL_BYTES to TAIL_BYTES)) {
                     val spec = DataSpec.Builder().setUri(uri).setKey(key).setPosition(position).setLength(size).build()
                     CacheWriter(writer.createDataSource(), spec, null, null).cache()
@@ -154,8 +156,8 @@ object AerialStream {
         }
 
     /** The file's size, from the Content-Range of a one-byte request. */
-    private fun contentLength(uri: android.net.Uri): Long {
-        val source = http().createDataSource()
+    private fun contentLength(context: Context, uri: android.net.Uri): Long {
+        val source = http(context).createDataSource()
         try {
             source.open(DataSpec.Builder().setUri(uri).setPosition(0).setLength(1).build())
             val range = source.responseHeaders.entries

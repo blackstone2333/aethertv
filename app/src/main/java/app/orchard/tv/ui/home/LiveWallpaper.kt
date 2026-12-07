@@ -169,7 +169,8 @@ fun LiveWallpaper(
 
     fun open(): ExoPlayer {
         val quality = AerialFormats.forWallpaper(context)
-        val overHttp = Build.VERSION.SDK_INT < Build.VERSION_CODES.N
+        // Android 5/6 use AerialStream's host-scoped TLS data source for Apple's root CA.
+        val overHttp = false
         val all = Aerials.preferred(context).shuffled()
         // The film the picture on screen came from, at that moment; else one fetched ahead.
         val spot = live.resumeSpot ?: Wallpapers.liveSpot()
@@ -439,6 +440,7 @@ private class FrameReader(private val context: android.content.Context) {
 
     /** Opens [id] ahead, unless it is open already. */
     suspend fun open(id: String) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return
         withContext(thread) { retrieverFor(id) }
     }
 
@@ -447,6 +449,7 @@ private class FrameReader(private val context: android.content.Context) {
      * decoding beyond itself: the [nearest] one, or else the one at or before it. Null after [DECODE_TIMEOUT_MS] or on failure.
      */
     suspend fun frame(id: String, atMs: Long, w: Int, h: Int, exact: Boolean, quiet: Boolean = false, nearest: Boolean = false): Bitmap? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return null
         val started = android.os.SystemClock.elapsedRealtime()
         val frame = withTimeoutOrNull(DECODE_TIMEOUT_MS) {
             withContext(thread) {
@@ -495,7 +498,7 @@ private class FrameReader(private val context: android.content.Context) {
         if (openFor == id) retriever?.let { return it }
         close0()
         val film = Aerials.all(context).firstOrNull { it.id == id } ?: return null
-        val url = AerialStream.url(film, AerialQuality.Hd, Build.VERSION.SDK_INT < Build.VERSION_CODES.N)
+        val url = AerialStream.url(film, AerialQuality.Hd, overHttp = false)
         val started = android.os.SystemClock.elapsedRealtime()
         val mmr = MediaMetadataRetriever()
         return try {

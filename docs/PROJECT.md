@@ -57,6 +57,7 @@ Roadmap 的新功能必须沿现有依赖方向接入：入口/状态 → 功能
 
 ## 当前工作前沿
 
+- `AERIAL-20261206-upstream-review`：逐项审查 `844535af..fa8b978c` 的 v2.25 范围；选择性吸收 Android 5/6 航拍 Apple HTTPS 连接、可取消的手动屏保启动，以及信源/固件快捷入口的 Home Guard 放行。JMGO/VIMGO 亮度、Sony setup Home、Cultraview/OPPO/Xiaomi 信源、上游 Kids 手机页、自检脚本和版本/发布元数据按边界略过，版本仍 0.3.1/106；F3 与 Android 5/6 行为未验证。见[工作包](work/AERIAL-20261206-upstream-review.md)。
 - `AERIAL-20261204-upstream-review`：逐项审查 `9117ec28..844535af` 的 v2.24 范围；选择性吸收自治区全称天气匹配、控制中心音量读取时序和桌面网络读取时序。Kids、keep_adb、JMGO 无障碍广播、VIMGO 设备 profile 及 Lite/设备/发布元数据按边界略过，版本仍 0.3.1/106，F3 与 Android 5/6 行为未验证。见[工作包](work/AERIAL-20261204-upstream-review.md)。
 - `AERIAL-20261202-upstream-review`：逐项审查 `979e574a..9117ec28` 的 v2.23 范围；选择性吸收 Lite 照片屏保减负、TCL `targetSource` 输入名和 Xiaomi 电视商城入口。Guard/开机应用、XGIMI GMUI HAL、Xiaomi 手柄过滤以及 Lite 独立工程、设备/发布元数据按边界略过，版本仍 0.3.1/106，F3 与 Android 5/6 行为未验证。见[工作包](work/AERIAL-20261202-upstream-review.md)。
 - `AERIAL-20261130-upstream-review`：逐项审查 `fd7ff5ed..979e574a` 的 v2.22 范围；选择性吸收 adopted storage 应用挂载后的桌面刷新、默认 Home 下更新安装器返回 Home，以及 Home Guard 缺失授权的只读诊断提示。Kids 模式与本地结构不匹配的双击 Home 修复按边界略过，版本仍 0.3.1/106，Android5/6 与 F3 行为未验证。见[工作包](work/AERIAL-20261130-upstream-review.md)。
