@@ -198,15 +198,18 @@ class MainActivity : ComponentActivity() {
         if (baked != null) window.setBackgroundDrawable(BitmapDrawable(resources, baked.asAndroidBitmap()))
         // Clear whatever the window showed until the first frame (the baked backdrop, or the kept
         // one of a locked start): from then on Home paints every pixel itself.
-        window.decorView.viewTreeObserver.addOnDrawListener(object : ViewTreeObserver.OnDrawListener {
+        val listener = object : ViewTreeObserver.OnDrawListener {
             override fun onDraw() {
                 // Not from inside the draw itself.
                 idleHandler.post {
                     window.setBackgroundDrawable(null)
                     window.decorView.viewTreeObserver.removeOnDrawListener(this)
+                    if (firstDrawListener === this) firstDrawListener = null
                 }
             }
-        })
+        }
+        firstDrawListener = listener
+        window.decorView.viewTreeObserver.addOnDrawListener(listener)
         if (DiagLog.modeSwitch(this)) preferSmoothestRefreshRate() else DiagLog.i("refresh rate left as it is (mode_switch off)")
         if (DiagLog.softLayer(this)) window.decorView.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
         logWindow()
@@ -273,6 +276,14 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         if (locked) runCatching { unregisterReceiver(unlocked) }
         runCatching { unregisterReceiver(screenOnReceiver) }
+        val observer = window.decorView.viewTreeObserver
+        if (observer.isAlive) {
+            firstDrawListener?.let { observer.removeOnDrawListener(it) }
+            drawLogger?.let { observer.removeOnDrawListener(it) }
+        }
+        firstDrawListener = null
+        drawLogger = null
+        idleHandler.removeCallbacksAndMessages(null)
         super.onDestroy()
     }
 
@@ -386,6 +397,8 @@ class MainActivity : ComponentActivity() {
 
     private var draws = 0
     private var keysLogged = 0
+    private var firstDrawListener: ViewTreeObserver.OnDrawListener? = null
+    private var drawLogger: ViewTreeObserver.OnDrawListener? = null
 
     private fun logWindow() {
         val m = resources.displayMetrics
@@ -398,10 +411,12 @@ class MainActivity : ComponentActivity() {
             "display ${m.widthPixels}x${m.heightPixels} ${m.densityDpi}dpi, canvas density ${canvasDensity(m)}; $modes; " +
                 "hwui ${systemProperty("debug.hwui.renderer")}, soft_layer=${DiagLog.softLayer(this)}, soft_clock=${DiagLog.softClock(this)} (gles ${DiagLog.glesMajor(this)})",
         )
-        window.decorView.viewTreeObserver.addOnDrawListener {
+        val listener = ViewTreeObserver.OnDrawListener {
             draws++
             if (draws <= 3) DiagLog.i("draw $draws: ${window.decorView.width}x${window.decorView.height}, hw=${window.decorView.isHardwareAccelerated}")
         }
+        drawLogger = listener
+        window.decorView.viewTreeObserver.addOnDrawListener(listener)
         // A heartbeat for the first two minutes: whether frames come at all, keys arrive and Home is in.
         for (s in 2..120 step 6) idleHandler.postDelayed({
             val asked = SystemClock.uptimeMillis()
@@ -646,8 +661,9 @@ class MainActivity : ComponentActivity() {
     private fun startWork() {
         DiagLog.i("onStart")
         Wallpapers.restoreTransientCaches()
-        GuardSetup.ensureEnabled(this)
-        idleHandler.postDelayed({ GuardSetup.rebindIfStalled(this) }, 5_000)
+        val appContext = applicationContext
+        GuardSetup.ensureEnabled(appContext)
+        idleHandler.postDelayed({ GuardSetup.rebindIfStalled(appContext) }, 5_000)
         vm.reloadIfPackagesChanged()
         ContextCompat.registerReceiver(
             this, packageReceiver,

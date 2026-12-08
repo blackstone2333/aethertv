@@ -655,6 +655,24 @@
 
 本轮三个选入项已登记。Java17 规则检查、Standard/Guard 单测、双 Release、APK 包名/版本/HOME/签名/独立播放器边界检查通过；没有 F3/Android 5/6 证据的功能继续标记“未验证”。
 
+## 2026-12-08 桌面独立维护：v2.26–v2.27 取帧候选与生命周期清理
+
+- 桌面独立 worktree/分支所有权正确，开始本工作包时 HEAD 为 `71e6daed`，工作树干净且没有桌面构建占用。fetch 从 `fa8b978c` 前进至 `d38f1f59`，取得 v2.26 和 v2.27；未检查或修改播放器 worktree，不操作共享设备。
+- 工作包：[AERIAL-20261208-upstream-review](work/AERIAL-20261208-upstream-review.md)。只吸收 `d1067cf3` 中与本地生命周期相容的绘制监听器/延迟回调释放，以及 Guard 重绑定使用 application context 的安全修复。AOSP 软件解码器候选 `a4ad6276` 不适用于本地 `FrameReader`/`MediaMetadataRetriever` 取帧链，不创建第二套解码路径。
+- JMGO Android 13 Home、Fire OS 设置、Hisense VIDAA、游戏手柄 Guard 归因和外部关闭 Home 后复活均需厂商或独立 Guard 回归，按边界暂缓或略过；版本仍 0.3.1/106。
+- Java17 规则检查、受影响单测、`git diff --check`、双 Release 构建和 APK 契约检查完成后补入工作包证据。Android 5/6、当贝 F3 HOME/遥控器/屏保/内存表现仍为“未验证”。
+
+| 上游提交 | 本轮处理 |
+| --- | --- |
+| `a4ad6276` | 略过：上游的 `FilmKeyFrame` MediaCodec 名称回退与本地 `FrameReader` 架构不同；不引入重复解码器、额外内存或 Android 5/6 未验证路径。 |
+| `edf6a288` | 略过：Fire OS 专用 Settings Activity 不在本地支持边界。 |
+| `aa22a2fc` | 略过：JMGO Android 13 Home 任务行为不适用于当贝 F3 Android 6。 |
+| `bdd64f55` | 暂缓：外部关闭 Home 后的 Guard 复活会改变本地 HOME 生命周期，需单独状态审查和硬件回归。 |
+| `cb245c0e` | 略过：Hisense VIDAA HDMI/背光仅适用于对应设备。 |
+| `55ed03f1` | 暂缓：游戏手柄崩溃归因需要本地输入过滤链的独立测试。 |
+| `d1067cf3` | 选入并适配局部：保存并在销毁时移除首帧/诊断绘制监听器，清空 Activity 自有延迟回调；Guard 延迟重绑定改用 application context。其余本地已经具备的 Bitmap 回收、临时壁纸和玻璃缓存释放不重复移植。 |
+| `2741fdf4`、`5f6673dc`、`f41462a7`、`ca5077f5`、`d38f1f59` | 略过：文档、交接、版本、发布和元数据不覆盖本地产品规则与渠道。 |
+
 ## 下一次检查
 
 先检查桌面工作区/文件所有权与构建占用。v2.22 的 Kids 时钟回拨和 HomeGuard 双击修复仍分别等待本地等价实现与 Android5/6 回归路径；应用发现、设置能力、信源和更新页候选继续逐项审查。独立开机/唤醒 `frontByUsage` 仍需单列安全审查，不能顺带引入整套前台/开机链。信源新路径不以芯片相同推断 F3 已通过，所有未连接 F3 的行为继续标记“未验证”。
